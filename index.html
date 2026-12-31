@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><title>Página privada</title></head>
+<body style="font:18px/1.5 system-ui,sans-serif;margin:0;padding:15vh 24px;color:#fff;background:#21143d"><p id="m">Abrindo…</p>
+<script>
+(async function () {
+  var m = document.getElementById('m'), guardada = null;
+  try { guardada = localStorage.getItem('sp.chave'); } catch (e) {}
+  var k = new URLSearchParams(location.hash.slice(1)).get('k') || guardada;
+  if (!k) { m.textContent = 'Esta página é privada. Abra pelo link completo que você recebeu.'; return; }
+  var r;
+  try { r = await fetch('dados.bin', { cache: 'no-cache' }); if (!r.ok) throw 0; r = new Uint8Array(await r.arrayBuffer()); }
+  catch (e) { m.textContent = 'Não carregou. Confira a internet e abra de novo.'; return; }
+  try {
+    var b = Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); });
+    var c = await crypto.subtle.importKey('raw', b, 'AES-GCM', false, ['decrypt']);
+    var t = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: r.slice(0, 12) }, c, r.slice(12)));
+    try { localStorage.setItem('sp.chave', k); } catch (e) {}
+    window.CHAVE = k; document.open(); document.write(t); document.close();
+  } catch (e) { m.textContent = 'Link incompleto ou errado. Peça o link de novo.'; }
+})();
+</script></body></html>
