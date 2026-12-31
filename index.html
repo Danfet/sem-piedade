@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><title>Página privada</title></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#21143d"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><title>Página privada</title></head>
 <body style="font:18px/1.5 system-ui,sans-serif;margin:0;padding:15vh 24px;color:#fff;background:#21143d"><p id="m">Abrindo…</p>
 <script>
 (async function () {
@@ -15,7 +15,15 @@
     var c = await crypto.subtle.importKey('raw', b, 'AES-GCM', false, ['decrypt']);
     var t = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: r.slice(0, 12) }, c, r.slice(12)));
     try { localStorage.setItem('sp.chave', k); } catch (e) {}
-    window.CHAVE = k; document.open(); document.write(t); document.close();
+    window.CHAVE = k;
+    var d = new DOMParser().parseFromString(t, 'text/html');
+    document.title = d.title;
+    d.querySelectorAll('style').forEach(function (e) { document.head.appendChild(document.importNode(e, true)); });
+    document.body.removeAttribute('style');
+    var s = Array.prototype.slice.call(d.querySelectorAll('script'));
+    s.forEach(function (e) { e.remove(); });
+    document.body.innerHTML = d.body.innerHTML;
+    s.forEach(function (e) { var n = document.createElement('script'); n.textContent = e.textContent; document.body.appendChild(n); });
   } catch (e) { m.textContent = 'Link incompleto ou errado. Peça o link de novo.'; }
 })();
 </script></body></html>
